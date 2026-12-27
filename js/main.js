@@ -1212,62 +1212,6 @@ let section = document.querySelectorAll('section');
     field: footerField, speckle: footerSpeckle
   };
 
-  // ── The pill nav's field ──────────────────────────────────────────────────
-
-  /* The same surface as the footer, read as a slit. The pill is ~44px tall and
-     at most ~760 wide, so an arc's curvature is all but invisible across it --
-     what survives at this scale is the light falling off the sphere, which is
-     enough to read as the same material.
-
-     The contrast guarantee here is structural rather than masked, and that is
-     the whole difference from the footer. The footer can afford saturated steps
-     because its guard masks hold back the two regions that carry copy; the pill
-     carries copy across its entire width with nowhere to guard, so instead the
-     ramp simply stops at the footer's index 2. #c8dcff is 4.97:1 against
-     --secondarytext (the 14px tabs, links and clock) and 13.4:1 against
-     --primarytext, so no part of this field can cost the nav its AA no matter
-     where the bloom lands. Do not extend NAV_PALETTE without redoing that sum:
-     the footer's next step down, #9cbeff, is 3.69:1 and fails.
-
-     Index 3 is the stray hue, same trick as the footer's speckle -- the
-     terraform purple drained to a tint that still clears 4.95:1. */
-  const NAV_PALETTE = [null, "#e4edfb", "#c8dcff", "#ded7ef"];
-
-  function navField(x, y, W, H) {
-    // Anchored just past the lower-right corner: the same light the footer's
-    // sphere throws, caught on a strip too short to show the body it comes from.
-    const cx = W * 1.06;
-    const cy = H * 1.9;
-    const R  = Math.hypot(W, cy);
-    const d  = Math.hypot(x - cx, y - cy) / R;
-
-    // The gain is not decoration. The bloom's own centre sits off-canvas, so the
-    // strip only ever samples the tail of the falloff -- ungained, the ramp never
-    // reaches its second step and the whole pill flattens into one wash of index
-    // 1, which is a tint, not a halftone. At 1.3 the deeper step carries the
-    // right third and the dots stay legible as dots.
-    let v = Math.pow(1 - Math.min(1, d), 1.2) * 1.3;
-    // Light from above. Without it a 44px band is a purely horizontal ramp, and
-    // the dots read as a gradient swatch rather than as a lit surface.
-    v *= 1 - 0.28 * (1 - y / H);
-    // A floor, for the same reason the footer has one: below it the left half
-    // quantizes to index 0 -- nothing painted -- and the pill goes dead white
-    // under the logo instead of carrying the sparse texture it should.
-    return Math.min(1, Math.max(v, 0.055));
-  }
-
-  function navSpeckle(i, noise) {
-    return i === 2 && noise > 0.94 ? 3 : i;
-  }
-
-  /* A finer cell than the footer's 4px: the pill is a fraction of the card's
-     height and sits directly behind 14px type, where 4px dots start to compete
-     with the letterforms instead of sitting under them. */
-  const NAV_CFG = {
-    cell: 3, levels: 2, palette: NAV_PALETTE,
-    field: navField, speckle: navSpeckle
-  };
-
   // ── Wiring ────────────────────────────────────────────────────────────────
 
   /* index.html loads main.js with `defer`, but every case study and about.html
@@ -1277,9 +1221,6 @@ let section = document.querySelectorAll('section');
   function init() {
     document.querySelectorAll(".site-footer-dither").forEach(function (canvas) {
       mount(canvas, FOOTER_CFG);
-    });
-    document.querySelectorAll(".pill-nav-dither").forEach(function (canvas) {
-      mount(canvas, NAV_CFG);
     });
   }
 
