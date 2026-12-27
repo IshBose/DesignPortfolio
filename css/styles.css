@@ -54,13 +54,6 @@
 
 }
 
-@font-face {
-  font-family: "tiempoitalic";
-  src: url("./woff/test-tiempos-fine-light-italic.woff2");
-  font-weight:400;
-
-}
-
 
 
 
@@ -535,10 +528,6 @@ h3{
   border-radius: 100px;
   padding: 4px;
   box-shadow: 0 2px 16px rgba(0,0,0,0.07);
-  /* Both for the dither canvas below: `isolation` keeps the pill's own stacking
-     order to itself, `overflow` is what clips the field to the pill's shape. */
-  isolation: isolate;
-  overflow: hidden;
 }
 
 /* Every page — index, about and the case studies — carries the logo and clock
@@ -634,37 +623,6 @@ h3{
 .pill-btn:hover {
   background: var(--card);
   color: var(--primarytext);
-}
-
-/* ── The pill's dithered field ──────────────────────────────────────────────
-   The same ordered-Bayer halftone as the footer card, drawn by HALFTONE DITHER
-   in js/main.js. The footer's ramp runs all the way to saturated blue and keeps
-   its copy legible with guard masks over the two regions that carry text; the
-   pill carries text across its whole width with nowhere to guard, so its ramp
-   stops three steps short instead (NAV_PALETTE) and every step in it clears AA
-   against --secondarytext on its own. Nothing in here needs a scrim, and
-   nothing added in here should get one.
-
-   The lightest step paints nothing, so the pill's own white background is what
-   shows through and a no-JS page degrades to the plain pill it was. */
-.pill-nav-dither {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* The canvas is absolutely positioned, so it leaves the flex flow entirely --
-   but the pill's other children are static, and a static child cannot take a
-   z-index to sit above it. Stated after `.pill-nav .nav-logo`/`.time-container`
-   above, which set `position: static` at the same specificity to neutralise the
-   fixed positioning those elements carry on legacy pages; `relative` with no
-   offsets neutralises it just as well. */
-.pill-nav > *:not(.pill-nav-dither) {
-  position: relative;
-  z-index: 1;
 }
 
 .showMenu {
@@ -1880,15 +1838,13 @@ filter: invert(75%) sepia(10%) saturate(1296%) hue-rotate(173deg) brightness(94%
     }
 
     .worklist-head-label {
-      font-family: "tiempoitalic";
-      font-style: italic;
+      font-family: var(--font-family);
       font-size: 14px;
       color: var(--secondarytext);
     }
 
     .hero-eyebrow {
-      font-family: "tiempoitalic";
-      font-style: italic;
+      font-family: var(--font-family);
       font-size: 14px;
       color: var(--secondarytext);
       margin: 0 0 8px;
@@ -2073,8 +2029,7 @@ filter: invert(75%) sepia(10%) saturate(1296%) hue-rotate(173deg) brightness(94%
     }
 
     .writings-lede {
-      font-family: "tiempoitalic";
-      font-style: italic;
+      font-family: var(--font-family);
       font-size: 22px;
       line-height: 1.4;
       color: var(--primarytext);
